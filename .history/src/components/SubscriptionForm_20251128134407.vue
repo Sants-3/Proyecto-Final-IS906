@@ -1,0 +1,70 @@
+<template>
+  <form @submit.prevent="handleSubmit" class="p-4 bg-gray-100 rounded shadow space-y-4">
+    <div>
+      <label class="block font-semibold">Nombre</label>
+      <input v-model="localForm.name" class="input" required />
+    </div>
+
+    <div>
+      <label class="block font-semibold">Precio</label>
+      <input v-model.number="localForm.price" type="number" class="input" required min="1" />
+    </div>
+
+    <div>
+      <label class="block font-semibold">Moneda</label>
+      <select v-model="localForm.currency" class="input">
+        <option value="USD">USD</option>
+        <option value="HNL">HNL</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block font-semibold">Frecuencia</label>
+      <select v-model="localForm.frequency" class="input">
+        <option value="monthly">Mensual</option>
+        <option value="annual">Anual</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block font-semibold">Fecha de facturación</label>
+      <input v-model="localForm.billingDate" type="date" class="input" required />
+    </div>
+
+    <button class="w-full py-2 bg-green-500 text-white rounded">
+      {{ isEdit ? "Actualizar" : "Agregar" }}
+    </button>
+  </form>
+</template>
+
+<script setup lang="ts">
+import { reactive, watch } from "vue";
+import type { Subscription } from "../types/Subscription";
+
+const props = defineProps<{
+  modelValue: Partial<Subscription>;
+}>();
+
+const emit = defineEmits(["update:modelValue", "submit"]);
+
+const localForm = reactive({ ...props.modelValue });
+
+const isEdit = !!props.modelValue.id;
+
+// Sync changes upward
+watch(
+  () => localForm,
+  (v) => emit("update:modelValue", v),
+  { deep: true }
+);
+
+const handleSubmit = () => {
+  emit("submit");
+};
+</script>
+
+<style scoped>
+.input {
+  @apply w-full border border-gray-300 rounded px-3 py-1;
+}
+</style>
